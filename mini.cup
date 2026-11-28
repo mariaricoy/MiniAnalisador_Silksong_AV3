@@ -1,0 +1,50 @@
+import java_cup.runtime.*;
+import java.util.*;
+
+parser code {:
+    public Node root;
+    @Override public void syntax_error(Symbol current) {
+        throw new ParseError("Erro sintatico na linha " + current.left + ", coluna " + current.right + ": token inesperado " + (current.sym == sym.EOF ? "(fim do arquivo)" : sym.terminalNames[current.sym]));
+    }
+    @Override public void unrecovered_syntax_error(Symbol current) throws Exception { syntax_error(current); }
+:};
+
+terminal INT, BOOL, TRUE, FALSE, PRINT, IF, SEDA, TECER, DESFAZER;
+terminal ASSIGN, PLUS, MINUS, STAR, SLASH, SEMI, LP, RP, LB, RB, EQ, LT, GT;
+terminal String ID, NUM;
+non terminal Node program, block, stmt, expr, acao;
+non terminal List statements, acoes;
+non terminal String type;
+precedence nonassoc EQ, LT, GT;
+precedence left PLUS, MINUS;
+precedence left STAR, SLASH;
+start with program;
+
+program ::= statements:s {: root = new Node("program", 1, 1, null, s); RESULT = root; :};
+statements ::= statements:s stmt:x {: s.add(x); RESULT = s; :}
+             | /* vazio */ {: RESULT = new ArrayList(); :};
+block ::= LB:l statements:s RB {: RESULT = new Node("block", lleft, lright, null, s); :};
+type ::= INT {: RESULT = "numero"; :}
+       | BOOL {: RESULT = "logico"; :};
+stmt ::= type:t ID:n ASSIGN expr:e SEMI {: RESULT = Node.of("decl", nleft, nright, t + " " + n, e); :}
+       | ID:n ASSIGN expr:e SEMI {: RESULT = Node.of("assign", nleft, nright, n, e); :}
+       | PRINT:p LP expr:e RP SEMI {: RESULT = Node.of("print", pleft, pright, null, e); :}
+       | IF:i LP expr:e RP block:b {: RESULT = Node.of("if", ileft, iright, null, e, b); :}
+       | SEDA:s LB acoes:a RB {: RESULT = new Node("seda", sleft, sright, null, a); :}
+       | block:b {: RESULT = b; :};
+acoes ::= acoes:a acao:x {: a.add(x); RESULT = a; :}
+        | /* vazio */ {: RESULT = new ArrayList(); :};
+acao ::= TECER:t SEMI {: RESULT = Node.of("tecer", tleft, tright, null); :}
+       | DESFAZER:d SEMI {: RESULT = Node.of("desfazer", dleft, dright, null); :};
+expr ::= expr:a PLUS expr:b {: RESULT = Node.of("+", a.line, a.col, null, a,b); :}
+       | expr:a MINUS expr:b {: RESULT = Node.of("-", a.line, a.col, null, a,b); :}
+       | expr:a STAR expr:b {: RESULT = Node.of("*", a.line, a.col, null, a,b); :}
+       | expr:a SLASH expr:b {: RESULT = Node.of("/", a.line, a.col, null, a,b); :}
+       | expr:a EQ expr:b {: RESULT = Node.of("==", a.line, a.col, null, a,b); :}
+       | expr:a LT expr:b {: RESULT = Node.of("<", a.line, a.col, null, a,b); :}
+       | expr:a GT expr:b {: RESULT = Node.of(">", a.line, a.col, null, a,b); :}
+       | LP expr:e RP {: RESULT = e; :}
+       | NUM:n {: RESULT = Node.of("number", nleft, nright, n); :}
+       | TRUE:t {: RESULT = Node.of("boolean", tleft, tright, "verdadeiro"); :}
+       | FALSE:f {: RESULT = Node.of("boolean", fleft, fright, "falso"); :}
+       | ID:n {: RESULT = Node.of("variable", nleft, nright, n); :};
