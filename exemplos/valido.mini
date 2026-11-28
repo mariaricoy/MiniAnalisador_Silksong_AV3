@@ -1,0 +1,17 @@
+// Exemplo AV3: mantive tecer/desfazer da AV2.
+numero energia = 10;
+numero dobro = energia * 2;
+logico pronta = dobro > 15;
+
+se (pronta) {
+    numero bonus = dobro + 5;
+    mostrar(bonus);
+}
+
+seda {
+    tecer;
+    tecer;
+    desfazer;
+    desfazer;
+}
+mostrar(energia);

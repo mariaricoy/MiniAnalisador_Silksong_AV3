@@ -1,0 +1,13 @@
+numero energia = 10;
+logico pronta = verdadeiro;
+energia = pronta;
+mostrar(inexistente);
+numero energia = 20;
+se (energia) {
+    numero bonus = 4;
+}
+mostrar(bonus);
+seda {
+    desfazer;
+    tecer;
+}

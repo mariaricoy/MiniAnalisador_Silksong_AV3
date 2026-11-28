@@ -1,0 +1,5 @@
+seda {
+    tecer;
+    tecer;
+    desfazer;
+}
